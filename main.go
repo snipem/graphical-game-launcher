@@ -94,7 +94,9 @@ func main() {
 		starEffect.Draw()
 
 		// Calculate vertical offset to center the menu
-		totalHeight := int32(len(files) * 40)
+		fontSize := int32(48)
+		lineHeight := int32(70)
+		totalHeight := int32(len(files)) * lineHeight
 		startY := (screenHeight - totalHeight) / 2
 		if startY < 0 {
 			startY = 0
@@ -102,17 +104,17 @@ func main() {
 
 		for i, file := range files {
 			color := rl.Gray
-			yPos := startY + int32(i*40)
+			yPos := startY + int32(i)*lineHeight
 			
 			// Calculate horizontal center
-			textWidth := rl.MeasureText(file, 20)
+			textWidth := rl.MeasureText(file, fontSize)
 			xPos := (screenWidth - textWidth) / 2
 			
 			if i == selectedIndex {
 				color = rl.White
-				rl.DrawRectangle(xPos-10, yPos, textWidth+20, 40, rl.NewColor(50, 50, 50, 255))
+				rl.DrawRectangle(xPos-20, yPos, textWidth+40, lineHeight, rl.NewColor(50, 50, 50, 255))
 			}
-			rl.DrawText(file, xPos, yPos+10, 20, color)
+			rl.DrawText(file, xPos, yPos+10, fontSize, color)
 		}
 
 		rl.EndDrawing()
