@@ -4,3 +4,6 @@ build:
 
 install: build
 	scp launcher rog:bin
+
+run:
+	go run . "testfiles/*" "ls -l -t"
