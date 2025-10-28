@@ -1,2 +1,6 @@
 build:
-	go build -o $(HOME)/bin/launcher main.go
+	go build -o launcher
+	cp launcher $(HOME)/bin/launcher 
+
+install: build
+	scp launcher rog:bin

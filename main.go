@@ -40,14 +40,17 @@ func main() {
 		return
 	}
 
-	screenWidth := int32(rl.GetMonitorWidth(0))
-	screenHeight := int32(rl.GetMonitorHeight(0))
-
-	rl.InitWindow(screenWidth, screenHeight, "File Launcher")
+	rl.InitWindow(0, 0, "File Launcher")
 	defer rl.CloseWindow()
+	
+	rl.ToggleFullscreen()
+	
+	screenWidth := int32(rl.GetScreenWidth())
+	screenHeight := int32(rl.GetScreenHeight())
 
 	rl.SetTargetFPS(60)
 
+	starEffect := NewStarEffect(screenWidth, screenHeight, 100)
 	selectedIndex := 0
 
 	for !rl.WindowShouldClose() {
@@ -87,13 +90,29 @@ func main() {
 		rl.BeginDrawing()
 		rl.ClearBackground(rl.Black)
 
+		starEffect.Update()
+		starEffect.Draw()
+
+		// Calculate vertical offset to center the menu
+		totalHeight := int32(len(files) * 40)
+		startY := (screenHeight - totalHeight) / 2
+		if startY < 0 {
+			startY = 0
+		}
+
 		for i, file := range files {
 			color := rl.Gray
+			yPos := startY + int32(i*40)
+			
+			// Calculate horizontal center
+			textWidth := rl.MeasureText(file, 20)
+			xPos := (screenWidth - textWidth) / 2
+			
 			if i == selectedIndex {
 				color = rl.White
-				rl.DrawRectangle(0, int32(i*40), screenWidth, 40, rl.NewColor(50, 50, 50, 255))
+				rl.DrawRectangle(xPos-10, yPos, textWidth+20, 40, rl.NewColor(50, 50, 50, 255))
 			}
-			rl.DrawText(file, 20, int32(i*40+10), 20, color)
+			rl.DrawText(file, xPos, yPos+10, 20, color)
 		}
 
 		rl.EndDrawing()
