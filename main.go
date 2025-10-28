@@ -73,7 +73,10 @@ func main() {
 			selectedFile := files[selectedIndex]
 			// Build full argument list: command args + selected file
 			fullArgs := append(commandArgs, selectedFile)
+			fmt.Printf("Executing: %s %v\n", command, fullArgs)
 			cmd := exec.Command(command, fullArgs...)
+			cmd.Stdout = os.Stdout
+			cmd.Stderr = os.Stderr
 			err := cmd.Start()
 			if err != nil {
 				fmt.Printf("Error executing command: %v\n", err)
