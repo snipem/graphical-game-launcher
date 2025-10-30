@@ -53,22 +53,33 @@ func main() {
 	starEffect := NewStarEffect(screenWidth, screenHeight, 100)
 	selectedIndex := 0
 
+	scrollTimer := float32(0.0)
+	scrollDelay := float32(0.1)
+
 	for !rl.WindowShouldClose() {
+		scrollTimer += rl.GetFrameTime()
+
 		if rl.IsKeyPressed(rl.KeyQ) || rl.IsKeyPressed(rl.KeyEscape) {
 			return
 		}
 		
-		if rl.IsKeyPressed(rl.KeyLeftShift) || rl.IsKeyPressed(rl.KeyUp) || rl.IsKeyPressed(rl.KeyK) {
-			selectedIndex--
-			if selectedIndex < 0 {
-				selectedIndex = len(files) - 1
+		if rl.IsKeyDown(rl.KeyLeftShift) || rl.IsKeyDown(rl.KeyUp) || rl.IsKeyDown(rl.KeyK) {
+			if scrollTimer >= scrollDelay {
+				selectedIndex--
+				if selectedIndex < 0 {
+					selectedIndex = len(files) - 1
+				}
+				scrollTimer = 0
 			}
 		}
 
-		if rl.IsKeyPressed(rl.KeyRightShift) || rl.IsKeyPressed(rl.KeyDown) || rl.IsKeyPressed(rl.KeyJ) {
-			selectedIndex++
-			if selectedIndex >= len(files) {
-				selectedIndex = 0
+		if rl.IsKeyDown(rl.KeyRightShift) || rl.IsKeyDown(rl.KeyDown) || rl.IsKeyDown(rl.KeyJ) {
+			if scrollTimer >= scrollDelay {
+				selectedIndex++
+				if selectedIndex >= len(files) {
+					selectedIndex = 0
+				}
+				scrollTimer = 0
 			}
 		}
 
@@ -138,7 +149,11 @@ func main() {
 			
 			// Scrollbar handle
 			handleHeight := float32(maxVisibleItems) / float32(len(files)) * float32(screenHeight)
-			handleY := float32(selectedIndex) / float32(len(files)) * float32(screenHeight)
+			
+			// Calculate handle Y position based on scroll offset
+			nonVisibleFiles := len(files) - maxVisibleItems
+			handleY := (float32(scrollOffset) / float32(nonVisibleFiles)) * (float32(screenHeight) - handleHeight)
+
 			rl.DrawRectangle(scrollbarX, int32(handleY), scrollbarWidth, int32(handleHeight), rl.White)
 		}
 

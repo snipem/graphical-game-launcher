@@ -3,7 +3,7 @@ build:
 	cp launcher $(HOME)/bin/launcher 
 
 install: build
-	scp launcher rog:bin
+	scp launcher 192.168.178.86:bin
 
 run:
 	go run . "testfiles/*" "ls -l -t"
