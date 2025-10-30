@@ -93,18 +93,29 @@ func main() {
 		starEffect.Update()
 		starEffect.Draw()
 
-		// Calculate vertical offset to center the menu
+		// Calculate vertical offset and scrolling
 		fontSize := int32(48)
 		lineHeight := int32(70)
-		totalHeight := int32(len(files)) * lineHeight
-		startY := (screenHeight - totalHeight) / 2
-		if startY < 0 {
-			startY = 0
+		maxVisibleItems := int(screenHeight / lineHeight)
+		
+		scrollOffset := 0
+		if len(files) > maxVisibleItems {
+			scrollOffset = selectedIndex - maxVisibleItems/2
+			if scrollOffset < 0 {
+				scrollOffset = 0
+			}
+			if scrollOffset > len(files)-maxVisibleItems {
+				scrollOffset = len(files) - maxVisibleItems
+			}
 		}
 
 		for i, file := range files {
+			if i < scrollOffset || i >= scrollOffset+maxVisibleItems {
+				continue
+			}
+			
 			color := rl.Gray
-			yPos := startY + int32(i)*lineHeight
+			yPos := int32(i-scrollOffset)*lineHeight + (screenHeight-int32(maxVisibleItems)*lineHeight)/2
 			
 			// Calculate horizontal center
 			textWidth := rl.MeasureText(file, fontSize)
@@ -115,6 +126,20 @@ func main() {
 				rl.DrawRectangle(xPos-20, yPos, textWidth+40, lineHeight, rl.NewColor(50, 50, 50, 255))
 			}
 			rl.DrawText(file, xPos, yPos+10, fontSize, color)
+		}
+
+		// Draw scrollbar if needed
+		if len(files) > maxVisibleItems {
+			scrollbarWidth := int32(10)
+			scrollbarX := screenWidth - scrollbarWidth - 5
+			
+			// Scrollbar background
+			rl.DrawRectangle(scrollbarX, 0, scrollbarWidth, screenHeight, rl.Gray)
+			
+			// Scrollbar handle
+			handleHeight := float32(maxVisibleItems) / float32(len(files)) * float32(screenHeight)
+			handleY := float32(selectedIndex) / float32(len(files)) * float32(screenHeight)
+			rl.DrawRectangle(scrollbarX, int32(handleY), scrollbarWidth, int32(handleHeight), rl.White)
 		}
 
 		rl.EndDrawing()
