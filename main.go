@@ -48,7 +48,10 @@ func main() {
 	screenWidth := int32(rl.GetScreenWidth())
 	screenHeight := int32(rl.GetScreenHeight())
 
-	rl.SetTargetFPS(60)
+	// Set target FPS to the monitor's refresh rate
+	currentMonitor := rl.GetCurrentMonitor()
+	refreshRate := rl.GetMonitorRefreshRate(currentMonitor)
+	rl.SetTargetFPS(int32(refreshRate))
 
 	starEffect := NewStarEffect(screenWidth, screenHeight, 100)
 	selectedIndex := 0
